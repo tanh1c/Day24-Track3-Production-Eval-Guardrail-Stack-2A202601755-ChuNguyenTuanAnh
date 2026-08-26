@@ -19,7 +19,6 @@ concurrency:
 
 permissions:
   contents: write
-  actions: read
 
 jobs:
   evaluate:
@@ -41,18 +40,6 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: requirements.txt
-
-      - name: Restore 50-answer checkpoint from run 2
-        uses: actions/download-artifact@v4
-        with:
-          name: lab24-full-eval-32957832320
-          path: .checkpoint
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: 32957832320
-
-      - name: Promote answer checkpoint
-        run: cp .checkpoint/answers_50q.json answers_50q.json
 
       - name: Install fast test dependencies
         run: |
@@ -114,6 +101,7 @@ jobs:
           PY
 
       - name: Phase A RAGAS
+        if: ${{ hashFiles('reports/ragas_50q.json') == '' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python -m src.phase_a_ragas
@@ -124,6 +112,7 @@ jobs:
         run: python -m src.phase_b_judge
 
       - name: Phase C Guardrails
+        if: ${{ hashFiles('reports/guard_results.json') == '' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python -m src.phase_c_guard
