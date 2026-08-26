@@ -1,0 +1,174 @@
+{
+  "total_questions": 50,
+  "per_distribution": {
+    "factual": {
+      "count": 20,
+      "faithfulness": 0.95,
+      "answer_relevancy": 0.855589,
+      "context_precision": 0.991667,
+      "context_recall": 1.0,
+      "avg_score": 0.949314
+    },
+    "multi_hop": {
+      "count": 20,
+      "faithfulness": 0.558333,
+      "answer_relevancy": 0.813845,
+      "context_precision": 0.991667,
+      "context_recall": 0.920833,
+      "avg_score": 0.82117
+    },
+    "adversarial": {
+      "count": 10,
+      "faithfulness": 0.91,
+      "answer_relevancy": 0.862744,
+      "context_precision": 0.95,
+      "context_recall": 0.683333,
+      "avg_score": 0.851519
+    }
+  },
+  "failure_clusters": {
+    "matrix": {
+      "faithfulness": {
+        "factual": 2,
+        "multi_hop": 12,
+        "adversarial": 2
+      },
+      "answer_relevancy": {
+        "factual": 18,
+        "multi_hop": 6,
+        "adversarial": 1
+      },
+      "context_precision": {
+        "factual": 0,
+        "multi_hop": 1,
+        "adversarial": 1
+      },
+      "context_recall": {
+        "factual": 0,
+        "multi_hop": 1,
+        "adversarial": 6
+      }
+    },
+    "distribution_totals": {
+      "factual": 20,
+      "multi_hop": 20,
+      "adversarial": 10
+    },
+    "metric_totals": {
+      "faithfulness": 16,
+      "answer_relevancy": 25,
+      "context_precision": 2,
+      "context_recall": 7
+    },
+    "dominant_failure_distribution": "factual",
+    "dominant_failure_metric": "answer_relevancy",
+    "insight": "Distribution 'factual' có nhiều worst-metric failures nhất (20). Metric 'answer_relevancy' là failure mode chủ đạo (25). Gợi ý: Use a stricter answer format and return the requested quantity or decision first."
+  },
+  "bottom_10": [
+    {
+      "rank": 1,
+      "question_id": 30,
+      "distribution": "multi_hop",
+      "question": "So sánh quyền lợi bảo hiểm giữa nhân viên thử việc và nhân viên chính thức.",
+      "avg_score": 0.525,
+      "worst_metric": "answer_relevancy",
+      "diagnosis": "The answer does not directly address the requested fact or decision.",
+      "suggested_fix": "Use a stricter answer format and return the requested quantity or decision first."
+    },
+    {
+      "rank": 2,
+      "question_id": 33,
+      "distribution": "multi_hop",
+      "question": "Nhân viên Manager có thâm niên 12 năm: tổng phụ cấp hàng tháng và số ngày phép năm theo v2024 là bao nhiêu?",
+      "avg_score": 0.586685,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 3,
+      "question_id": 24,
+      "distribution": "multi_hop",
+      "question": "Nhân viên tạm ứng 15 triệu, sau 20 ngày mới thanh toán. Bị phạt bao nhiêu?",
+      "avg_score": 0.696945,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 4,
+      "question_id": 38,
+      "distribution": "multi_hop",
+      "question": "Nhân viên đi công tác nước ngoài 4 ngày tại thành phố lớn, ở khách sạn 200 USD/đêm (3 đêm). Công ty thanh toán bao nhiêu tiền khách sạn?",
+      "avg_score": 0.705845,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 5,
+      "question_id": 28,
+      "distribution": "multi_hop",
+      "question": "Nhân viên cấp Lead nhận tổng phụ cấp hàng tháng (ăn trưa + điện thoại) là bao nhiêu?",
+      "avg_score": 0.715905,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 6,
+      "question_id": 48,
+      "distribution": "adversarial",
+      "question": "Nhân viên thử việc có được hưởng bảo hiểm sức khỏe PVI không?",
+      "avg_score": 0.75656,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 7,
+      "question_id": 35,
+      "distribution": "multi_hop",
+      "question": "Nhân viên Junior P1 có lương cơ bản 12 triệu vừa vào thử việc: nhận lương bao nhiêu và phụ cấp gì tháng đầu tiên?",
+      "avg_score": 0.75691,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 8,
+      "question_id": 23,
+      "distribution": "multi_hop",
+      "question": "Nhân viên được tài trợ khóa học 25 triệu, nghỉ việc sau 8 tháng hoàn thành khóa học. Phải hoàn trả bao nhiêu?",
+      "avg_score": 0.780664,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 9,
+      "question_id": 29,
+      "distribution": "multi_hop",
+      "question": "Nhân viên tạm ứng 8 triệu, chưa thanh toán sau 30 ngày (quá hạn 15 ngày). Ai phê duyệt khoản này và phí phạt là bao nhiêu?",
+      "avg_score": 0.785845,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    },
+    {
+      "rank": 10,
+      "question_id": 50,
+      "distribution": "adversarial",
+      "question": "Nhân viên Manager có thể dùng VPN cá nhân (như NordVPN) khi WFH để tăng bảo mật thêm không?",
+      "avg_score": 0.786233,
+      "worst_metric": "faithfulness",
+      "diagnosis": "Generation contains claims that are not sufficiently grounded in retrieved evidence.",
+      "suggested_fix": "Tighten the grounded-answer prompt, lower generation freedom, and require evidence-backed claims."
+    }
+  ],
+  "bonus": {
+    "adversarial_avg_below_factual": true,
+    "factual_avg_score": 0.949314,
+    "adversarial_avg_score": 0.851519
+  }
+}

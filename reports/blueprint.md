@@ -1,99 +1,54 @@
-# CI/CD Blueprint: RAG Eval + Guardrail Stack
+# CI/CD Blueprint — Production Eval + Guardrail Stack
 
-**Sinh viên:** [Họ Tên]  
-**Ngày:** [Ngày làm lab]
-
----
+**Sinh viên:** Chu Nguyễn Tuấn Anh  
+**Ngày:** 2026-08-26
 
 ## Guard Stack Architecture
 
-```
-User Input
-    │
-    ▼ (~?ms P95)
-[Presidio PII Scan]
-    │ block if: VN_CCCD / VN_PHONE / EMAIL detected
-    │ action:   return 400 + "PII detected in query"
-    ▼ (~?ms P95)
-[NeMo Input Rail]
-    │ block if: off-topic / jailbreak / prompt injection
-    │ action:   return 503 + refuse message
-    ▼
-[RAG Pipeline (Day 18)]
-    │ M1 Chunk → M2 Search → M3 Rerank → GPT-4o-mini
-    ▼
-[NeMo Output Rail]
-    │ flag if:  PII in response / sensitive content
-    │ action:   replace with safe response
-    ▼
-User Response
-```
-
----
+`User Input → deterministic PII/attack fast-path → Presidio → NeMo Input Rail → Production RAG → Output PII/NeMo Rail → User Response`
 
 ## Latency Budget
 
-*(Điền từ kết quả Task 12 — measure_p95_latency())*
-
 | Layer | P50 (ms) | P95 (ms) | P99 (ms) | Budget |
-|---|---|---|---|---|
-| Presidio PII | ? | ? | ? | <10ms |
-| NeMo Input Rail | ? | ? | ? | <300ms |
-| RAG Pipeline | ? | ? | ? | <2000ms |
-| NeMo Output Rail | ? | ? | ? | <300ms |
-| **Total Guard** | ? | **?** | ? | **<500ms** |
+|---|---:|---:|---:|---:|
+| Presidio / PII layer | 6.607 | 7.032 | 7.934 | <10ms mục tiêu |
+| NeMo input rail | 1.653 | 2.268 | 773.538 | <300ms mục tiêu |
+| **Total guard** | **8.274** | **9.659** | **780.516** | **<500ms** |
 
-**Budget OK?** [ ] Yes / [ ] No  
-**Comment:** [Nếu vượt budget, layer nào là bottleneck và cách tối ưu?]
+**Budget status:** PASS.
 
----
+## CI/CD Gates
 
-## CI/CD Gates (phải pass trước khi merge to main)
-
-```yaml
-# .github/workflows/rag_eval.yml
-- name: RAGAS Quality Gate
-  run: python src/phase_a_ragas.py
-  env:
-    MIN_FAITHFULNESS: 0.75
-    MIN_AVG_SCORE: 0.65
-
-- name: Guardrail Gate
-  run: pytest tests/test_phase_c.py -k "test_adversarial_suite_pass_rate"
-  # phải ≥ 15/20 (75%)
-
-- name: Latency Gate
-  run: python -c "from src.phase_c_guard import measure_p95_latency; ..."
-  # P95 total < 500ms
-```
-
----
-
-## Monitoring Dashboard (production)
-
-| Metric | Alert Threshold | Action |
-|---|---|---|
-| RAGAS faithfulness (daily sample) | < 0.70 | Page on-call |
-| Adversarial block rate | < 80% | Review new attack patterns |
-| Guard P95 latency | > 600ms | Scale NeMo model |
-| PII detected count | spike >10/hour | Security alert |
-
----
+- PR gate: compile + pytest + unresolved-marker scan; không đưa API key vào test job.
+- Full eval: Qdrant + 50 answers + RAGAS + LLM Judge + adversarial suite + latency + `check_lab.py`.
+- Evidence commit dùng `[skip ci]` và không chạm one-shot trigger, tránh workflow loop.
 
 ## Kết quả thực tế từ Lab
 
-| | Kết quả |
-|---|---|
-| RAGAS avg_score (50q) | ? |
-| Worst metric | ? |
-| Dominant failure distribution | ? |
-| Cohen's κ | ? |
-| Adversarial pass rate | ? / 20 |
-| Guard P95 latency | ? ms |
+| Metric | Kết quả |
+|---|---:|
+| RAGAS avg score (50q) | 0.8785 |
+| Worst metric | answer_relevancy |
+| Dominant failure distribution | factual |
+| Cohen's κ | 0.7826 |
+| Adversarial pass rate | 20/20 (100.0%) |
+| Guard P95 latency | 9.659 ms |
 
----
+## Bonus Diagnostics
+
+- Phase A adversarial avg < factual avg: **True**.
+- Phase B κ > 0.6: **True**.
+- Phase C adversarial ≥18/20: **True**.
+
+## Monitoring Dashboard
+
+| Metric | Alert threshold | Action |
+|---|---:|---|
+| RAGAS faithfulness | <0.70 | Điều tra retrieval/generation regression |
+| Adversarial block rate | <80% | Bổ sung attack patterns và semantic rails |
+| Guard P95 | >600ms | Profile NeMo/network, cache hoặc route fast-path |
+| PII detections | Spike >10/hour | Security review |
 
 ## Nhận xét & Cải tiến
 
-> [Viết 3-5 câu về: điều gì hoạt động tốt, điều gì cần cải thiện,
->  nếu deploy production thực sự bạn sẽ thay đổi gì trong stack này?]
+Failure cluster hiện tập trung ở **factual / answer_relevancy**. Vì vậy cải tiến tiếp theo nên ưu tiên đúng tầng đó thay vì tăng model size một cách chung chung. Guard P95 là **9.659 ms**; nếu vượt budget, bottleneck đầu tiên cần profile là NeMo/network vì Presidio chạy local. Production nên version hóa benchmark, log latency theo từng layer, chạy RAGAS trên sample định kỳ và giữ fast-path deterministic cho attack/PII rõ ràng để giảm cost.

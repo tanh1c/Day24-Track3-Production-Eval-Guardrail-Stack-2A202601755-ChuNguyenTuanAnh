@@ -1,0 +1,129 @@
+name: Lab24 Full Evaluation
+
+on:
+  workflow_dispatch:
+    inputs:
+      regenerate_answers:
+        description: Regenerate answers_50q.json from the production RAG pipeline
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: lab24-full-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      qdrant:
+        image: qdrant/qdrant:v1.9.7
+        ports:
+          - 6333:6333
+          - 6334:6334
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install fast test dependencies
+        run: |
+          python -m pip install -U pip
+          pip install pytest python-dotenv
+
+      - name: Offline tests before heavy setup
+        env:
+          OPENAI_API_KEY: ''
+        run: pytest tests/ -q --tb=short
+
+      - name: Install full dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify OpenAI secret
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: test -n "$OPENAI_API_KEY" || (echo 'OPENAI_API_KEY is required' && exit 1)
+
+      - name: Wait for Qdrant
+        if: ${{ inputs.regenerate_answers || hashFiles('answers_50q.json') == '' }}
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:6333/readyz >/dev/null && exit 0; sleep 2; done
+          exit 1
+
+      - name: Cache/download retrieval models
+        if: ${{ inputs.regenerate_answers || hashFiles('answers_50q.json') == '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          from sentence_transformers import SentenceTransformer, CrossEncoder
+          SentenceTransformer('BAAI/bge-m3')
+          CrossEncoder('BAAI/bge-reranker-v2-m3')
+          print('models ready')
+          PY
+
+      - name: Full-dependency regression tests
+        env:
+          OPENAI_API_KEY: ''
+        run: pytest tests/ -q --tb=short
+
+      - name: Generate 50 production answers
+        if: ${{ inputs.regenerate_answers || hashFiles('answers_50q.json') == '' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python setup_answers.py
+
+      - name: Verify answer checkpoint
+        run: |
+          python - <<'PY'
+          import json
+          with open('answers_50q.json', encoding='utf-8') as f:
+              rows = json.load(f)
+          assert len(rows) == 50, f'Expected 50 answers, got {len(rows)}'
+          assert [int(row['id']) for row in rows] == list(range(1, 51)), 'Answer IDs must be 1..50'
+          print('answers_50q.json checkpoint valid: 50/50')
+          PY
+
+      - name: Phase A RAGAS
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python -m src.phase_a_ragas
+
+      - name: Phase B LLM Judge
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python -m src.phase_b_judge
+
+      - name: Phase C Guardrails
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python -m src.phase_c_guard
+
+      - name: Render measured blueprint
+        run: python scripts/render_blueprint.py
+
+      - name: Final rubric-style validation
+        env:
+          OPENAI_API_KEY: ''
+        run: python check_lab.py
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab24-full-eval-${{ github.run_id }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            answers_50q.json
+            reports/
