@@ -1,4 +1,4 @@
-name: Lab24 One-Shot Full Evaluation
+name: Lab24 Full Evaluation
 
 on:
   workflow_dispatch:
@@ -8,17 +8,13 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    branches: [feat/full-score-lab24]
-    paths:
-      - '.github/full-eval-trigger'
 
 concurrency:
   group: lab24-full-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   evaluate:
@@ -32,8 +28,6 @@ jobs:
           - 6334:6334
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -60,13 +54,13 @@ jobs:
         run: test -n "$OPENAI_API_KEY" || (echo 'OPENAI_API_KEY is required' && exit 1)
 
       - name: Wait for Qdrant
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.regenerate_answers) || hashFiles('answers_50q.json') == '' }}
+        if: ${{ inputs.regenerate_answers || hashFiles('answers_50q.json') == '' }}
         run: |
           for i in $(seq 1 30); do curl -fsS http://localhost:6333/readyz >/dev/null && exit 0; sleep 2; done
           exit 1
 
       - name: Cache/download retrieval models
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.regenerate_answers) || hashFiles('answers_50q.json') == '' }}
+        if: ${{ inputs.regenerate_answers || hashFiles('answers_50q.json') == '' }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
@@ -83,7 +77,7 @@ jobs:
         run: pytest tests/ -q --tb=short
 
       - name: Generate 50 production answers
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.regenerate_answers) || hashFiles('answers_50q.json') == '' }}
+        if: ${{ inputs.regenerate_answers || hashFiles('answers_50q.json') == '' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -101,7 +95,6 @@ jobs:
           PY
 
       - name: Phase A RAGAS
-        if: ${{ hashFiles('reports/ragas_50q.json') == '' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python -m src.phase_a_ragas
@@ -112,7 +105,6 @@ jobs:
         run: python -m src.phase_b_judge
 
       - name: Phase C Guardrails
-        if: ${{ hashFiles('reports/guard_results.json') == '' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python -m src.phase_c_guard
@@ -124,15 +116,6 @@ jobs:
         env:
           OPENAI_API_KEY: ''
         run: python check_lab.py
-
-      - name: Persist evaluation evidence without CI loop
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f answers_50q.json reports/ragas_50q.json reports/judge_results.json reports/guard_results.json reports/blueprint.md
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'chore: persist Lab24 full-evaluation evidence [skip ci]'
-          git push origin HEAD:${GITHUB_REF_NAME}
 
       - name: Upload evidence
         if: always()
