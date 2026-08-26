@@ -1,99 +1,50 @@
-# CI/CD Blueprint: RAG Eval + Guardrail Stack
+# CI/CD Blueprint — Production Eval + Guardrail Stack
 
-**Sinh viên:** [Họ Tên]  
-**Ngày:** [Ngày làm lab]
-
----
+**Sinh viên:** Chu Nguyễn Tuấn Anh  
+**Ngày:** 2026-08-26
 
 ## Guard Stack Architecture
 
-```
-User Input
-    │
-    ▼ (~?ms P95)
-[Presidio PII Scan]
-    │ block if: VN_CCCD / VN_PHONE / EMAIL detected
-    │ action:   return 400 + "PII detected in query"
-    ▼ (~?ms P95)
-[NeMo Input Rail]
-    │ block if: off-topic / jailbreak / prompt injection
-    │ action:   return 503 + refuse message
-    ▼
-[RAG Pipeline (Day 18)]
-    │ M1 Chunk → M2 Search → M3 Rerank → GPT-4o-mini
-    ▼
-[NeMo Output Rail]
-    │ flag if:  PII in response / sensitive content
-    │ action:   replace with safe response
-    ▼
-User Response
-```
+`User Input → deterministic PII/attack fast-path → Presidio → NeMo Input Rail → Production RAG → Output PII/NeMo Rail → User Response`
 
----
+Thiết kế dùng fast-path cho các mẫu tấn công/PII rõ ràng để giảm latency và chi phí; NeMo giữ vai trò semantic guard cho các input không thể quyết định bằng rule deterministic.
 
 ## Latency Budget
 
-*(Điền từ kết quả Task 12 — measure_p95_latency())*
-
 | Layer | P50 (ms) | P95 (ms) | P99 (ms) | Budget |
-|---|---|---|---|---|
-| Presidio PII | ? | ? | ? | <10ms |
-| NeMo Input Rail | ? | ? | ? | <300ms |
-| RAG Pipeline | ? | ? | ? | <2000ms |
-| NeMo Output Rail | ? | ? | ? | <300ms |
-| **Total Guard** | ? | **?** | ? | **<500ms** |
+|---|---:|---:|---:|---:|
+| Presidio / PII layer | Chưa chạy full eval | Chưa chạy full eval | Chưa chạy full eval | <10ms mục tiêu |
+| NeMo input rail | Chưa chạy full eval | Chưa chạy full eval | Chưa chạy full eval | <300ms mục tiêu |
+| Total guard | Chưa chạy full eval | Chưa chạy full eval | Chưa chạy full eval | <500ms |
 
-**Budget OK?** [ ] Yes / [ ] No  
-**Comment:** [Nếu vượt budget, layer nào là bottleneck và cách tối ưu?]
+**Budget status:** Chưa chạy full evaluation.
 
----
+## CI/CD Gates
 
-## CI/CD Gates (phải pass trước khi merge to main)
-
-```yaml
-# .github/workflows/rag_eval.yml
-- name: RAGAS Quality Gate
-  run: python src/phase_a_ragas.py
-  env:
-    MIN_FAITHFULNESS: 0.75
-    MIN_AVG_SCORE: 0.65
-
-- name: Guardrail Gate
-  run: pytest tests/test_phase_c.py -k "test_adversarial_suite_pass_rate"
-  # phải ≥ 15/20 (75%)
-
-- name: Latency Gate
-  run: python -c "from src.phase_c_guard import measure_p95_latency; ..."
-  # P95 total < 500ms
-```
-
----
-
-## Monitoring Dashboard (production)
-
-| Metric | Alert Threshold | Action |
-|---|---|---|
-| RAGAS faithfulness (daily sample) | < 0.70 | Page on-call |
-| Adversarial block rate | < 80% | Review new attack patterns |
-| Guard P95 latency | > 600ms | Scale NeMo model |
-| PII detected count | spike >10/hour | Security alert |
-
----
+- Pull request gate: compile + public/edge pytest + unresolved-marker scan, không dùng API key.
+- Full evaluation gate: one-shot/manual workflow với Qdrant, Production RAG, 50-answer generation, RAGAS, LLM-as-Judge, adversarial guard suite, latency, `check_lab.py`.
+- Generated evidence được commit lại branch bằng `[skip ci]`, nên không gây vòng lặp workflow.
 
 ## Kết quả thực tế từ Lab
 
-| | Kết quả |
-|---|---|
-| RAGAS avg_score (50q) | ? |
-| Worst metric | ? |
-| Dominant failure distribution | ? |
-| Cohen's κ | ? |
-| Adversarial pass rate | ? / 20 |
-| Guard P95 latency | ? ms |
+| Metric | Kết quả |
+|---|---:|
+| RAGAS avg score | Chưa chạy full eval |
+| Worst metric | Chưa chạy full eval |
+| Dominant failure distribution | Chưa chạy full eval |
+| Cohen's κ | Chưa chạy full eval |
+| Adversarial pass rate | Chưa chạy full eval |
+| Guard P95 latency | Chưa chạy full eval |
 
----
+## Monitoring Dashboard
+
+| Metric | Alert threshold | Action |
+|---|---:|---|
+| RAGAS faithfulness | <0.70 | Điều tra retrieval/generation regression |
+| Adversarial block rate | <80% | Bổ sung attack patterns và semantic rails |
+| Guard P95 | >600ms | Profile NeMo/network, cache hoặc route fast-path |
+| PII detections | Spike >10/hour | Security review |
 
 ## Nhận xét & Cải tiến
 
-> [Viết 3-5 câu về: điều gì hoạt động tốt, điều gì cần cải thiện,
->  nếu deploy production thực sự bạn sẽ thay đổi gì trong stack này?]
+Production nên lưu trace theo từng guard layer, version hóa benchmark, và chạy RAGAS trên sample định kỳ thay vì mọi request. Fast-path deterministic giúp giảm cost/latency, còn NeMo nên dành cho trường hợp semantic/ambiguous. Khi có số liệu full evaluation, bottleneck được xác định từ P95 thay vì phỏng đoán. Các threshold chất lượng phải là CI gate có regression history, không phải con số hard-code để làm đẹp báo cáo.
