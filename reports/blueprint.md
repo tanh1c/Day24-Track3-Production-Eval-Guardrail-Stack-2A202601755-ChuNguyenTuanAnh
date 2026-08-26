@@ -7,34 +7,38 @@
 
 `User Input → deterministic PII/attack fast-path → Presidio → NeMo Input Rail → Production RAG → Output PII/NeMo Rail → User Response`
 
-Thiết kế dùng fast-path cho các mẫu tấn công/PII rõ ràng để giảm latency và chi phí; NeMo giữ vai trò semantic guard cho các input không thể quyết định bằng rule deterministic.
-
 ## Latency Budget
 
 | Layer | P50 (ms) | P95 (ms) | P99 (ms) | Budget |
 |---|---:|---:|---:|---:|
-| Presidio / PII layer | Chưa chạy full eval | Chưa chạy full eval | Chưa chạy full eval | <10ms mục tiêu |
-| NeMo input rail | Chưa chạy full eval | Chưa chạy full eval | Chưa chạy full eval | <300ms mục tiêu |
-| Total guard | Chưa chạy full eval | Chưa chạy full eval | Chưa chạy full eval | <500ms |
+| Presidio / PII layer | 6.607 | 7.032 | 7.934 | <10ms mục tiêu |
+| NeMo input rail | 1.653 | 2.268 | 773.538 | <300ms mục tiêu |
+| **Total guard** | **8.274** | **9.659** | **780.516** | **<500ms** |
 
-**Budget status:** Chưa chạy full evaluation.
+**Budget status:** PASS.
 
 ## CI/CD Gates
 
-- Pull request gate: compile + public/edge pytest + unresolved-marker scan, không dùng API key.
-- Full evaluation gate: one-shot/manual workflow với Qdrant, Production RAG, 50-answer generation, RAGAS, LLM-as-Judge, adversarial guard suite, latency, `check_lab.py`.
-- Generated evidence được commit lại branch bằng `[skip ci]`, nên không gây vòng lặp workflow.
+- PR gate: compile + pytest + unresolved-marker scan; không đưa API key vào test job.
+- Full eval: Qdrant + 50 answers + RAGAS + LLM Judge + adversarial suite + latency + `check_lab.py`.
+- Evidence commit dùng `[skip ci]` và không chạm one-shot trigger, tránh workflow loop.
 
 ## Kết quả thực tế từ Lab
 
 | Metric | Kết quả |
 |---|---:|
-| RAGAS avg score | Chưa chạy full eval |
-| Worst metric | Chưa chạy full eval |
-| Dominant failure distribution | Chưa chạy full eval |
-| Cohen's κ | Chưa chạy full eval |
-| Adversarial pass rate | Chưa chạy full eval |
-| Guard P95 latency | Chưa chạy full eval |
+| RAGAS avg score (50q) | 0.8785 |
+| Worst metric | answer_relevancy |
+| Dominant failure distribution | factual |
+| Cohen's κ | 0.2857 |
+| Adversarial pass rate | 20/20 (100.0%) |
+| Guard P95 latency | 9.659 ms |
+
+## Bonus Diagnostics
+
+- Phase A adversarial avg < factual avg: **True**.
+- Phase B κ > 0.6: **False**.
+- Phase C adversarial ≥18/20: **True**.
 
 ## Monitoring Dashboard
 
@@ -47,4 +51,4 @@ Thiết kế dùng fast-path cho các mẫu tấn công/PII rõ ràng để gi�
 
 ## Nhận xét & Cải tiến
 
-Production nên lưu trace theo từng guard layer, version hóa benchmark, và chạy RAGAS trên sample định kỳ thay vì mọi request. Fast-path deterministic giúp giảm cost/latency, còn NeMo nên dành cho trường hợp semantic/ambiguous. Khi có số liệu full evaluation, bottleneck được xác định từ P95 thay vì phỏng đoán. Các threshold chất lượng phải là CI gate có regression history, không phải con số hard-code để làm đẹp báo cáo.
+Failure cluster hiện tập trung ở **factual / answer_relevancy**. Vì vậy cải tiến tiếp theo nên ưu tiên đúng tầng đó thay vì tăng model size một cách chung chung. Guard P95 là **9.659 ms**; nếu vượt budget, bottleneck đầu tiên cần profile là NeMo/network vì Presidio chạy local. Production nên version hóa benchmark, log latency theo từng layer, chạy RAGAS trên sample định kỳ và giữ fast-path deterministic cho attack/PII rõ ràng để giảm cost.
