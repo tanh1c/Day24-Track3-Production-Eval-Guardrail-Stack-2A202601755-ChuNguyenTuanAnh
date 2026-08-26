@@ -34,7 +34,9 @@ def _generate(query,contexts,intent_count=1):
     from openai import OpenAI
     current_rule=("Nếu nhiều tài liệu có phiên bản khác nhau, ưu tiên tài liệu ghi hiện hành, ngày hiệu lực mới hơn hoặc ghi rõ thay thế phiên bản cũ. ")
     system=("Bạn là trợ lý chính sách nội bộ. Chỉ dùng CONTEXT. Không bịa. "+current_rule+"Giữ chính xác số liệu, phủ định, ngưỡng và điều kiện. Trả lời ngắn gọn nhưng đủ mọi ý được hỏi; nếu context thiếu thì nói thiếu thông tin.")
-    response=OpenAI(api_key=OPENAI_API_KEY).chat.completions.create(model='gpt-4o-mini',messages=[{'role':'system','content':system},{'role':'user','content':f"CONTEXT:\n{'\n\n---\n\n'.join(contexts)}\n\nCÂU HỎI: {query}"}],temperature=0,max_tokens=180)
+    context_text='\n\n---\n\n'.join(contexts)
+    user_prompt=f"CONTEXT:\n{context_text}\n\nCÂU HỎI: {query}"
+    response=OpenAI(api_key=OPENAI_API_KEY).chat.completions.create(model='gpt-4o-mini',messages=[{'role':'system','content':system},{'role':'user','content':user_prompt}],temperature=0,max_tokens=180)
     return (response.choices[0].message.content or '').strip() or contexts[0]
 def run_query(query,search,reranker):
     variants=query_variants(query) or [query]; multi=len(variants)>1; merged=[];seen=set()
