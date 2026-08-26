@@ -1,6 +1,7 @@
 # CI/CD Blueprint — Production Eval + Guardrail Stack
 
 **Sinh viên:** Chu Nguyễn Tuấn Anh  
+**MSSV:** 2A202601755  
 **Ngày:** 2026-08-26
 
 ## Guard Stack Architecture
@@ -19,9 +20,9 @@
 
 ## CI/CD Gates
 
-- PR gate: compile + pytest + unresolved-marker scan; không đưa API key vào test job.
-- Full eval: Qdrant + 50 answers + RAGAS + LLM Judge + adversarial suite + latency + `check_lab.py`.
-- Evidence commit dùng `[skip ci]` và không chạm one-shot trigger, tránh workflow loop.
+- PR gate: compile + `pytest tests/` + unresolved-marker scan + `python check_lab.py`; không đưa API key vào test job.
+- Full eval: chạy thủ công bằng `workflow_dispatch`; có thể tái sử dụng `answers_50q.json` đã commit hoặc bật `regenerate_answers` khi cần benchmark lại production RAG.
+- Workflow full-eval cuối cùng là read-only, không auto-commit evidence; các report hiện tại là evidence đã được đo và commit sau run thành công.
 
 ## Kết quả thực tế từ Lab
 

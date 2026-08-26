@@ -25,10 +25,20 @@ jobs:
       - name: Public and edge tests (no API)
         env:
           OPENAI_API_KEY: ''
-        run: pytest tests/ -q --tb=short
+        run: pytest tests/ -v --tb=short
       - name: Ensure graded modules are complete
         run: |
           if grep -RIn --include='phase_*.py' '# TODO' src/; then
             echo 'Unresolved TODO marker found.'
             exit 1
           fi
+      - name: Ensure submission analysis is filled
+        run: |
+          if grep -RIn -E '\[Họ Tên\]|\[Ngày làm lab\]|\[Viết |\[kết quả |\[poor /' analysis/; then
+            echo 'Unfilled analysis placeholder found.'
+            exit 1
+          fi
+      - name: Submission checker
+        env:
+          OPENAI_API_KEY: ''
+        run: python check_lab.py
