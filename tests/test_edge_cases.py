@@ -1,7 +1,7 @@
 import os,sys,pytest,asyncio
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.phase_a_ragas import group_by_distribution,bottom_10,RagasResult
-from src.phase_b_judge import cohen_kappa,swap_and_average,bias_report,JudgeResult
+from src.phase_b_judge import cohen_kappa,swap_and_average,bias_report,JudgeResult,_quality_label,_build_judge_prompt
 from src.phase_c_guard import pii_scan,check_input_rail,check_output_rail,measure_p95_latency
 
 def test_group_rejects_unknown_distribution():
@@ -56,3 +56,31 @@ def test_swap_disagreement_becomes_tie(monkeypatch):
     monkeypatch.setattr('src.phase_b_judge.pairwise_judge', lambda *args: next(responses))
     r=swap_and_average('q','a','b')
     assert r.winner_pass1=='A' and r.winner_pass2=='B' and r.final_winner=='tie' and not r.position_consistent
+
+def test_quality_label_accepts_high_scoring_swap_tie():
+    r=JudgeResult(
+        question='Nhân viên nghỉ kết hôn bao nhiêu ngày?',
+        answer_a='3 ngày làm việc có lương.',
+        answer_b='3 ngày làm việc có lương, không trừ phép năm.',
+        winner_pass1='B',winner_pass2='tie',final_winner='tie',
+        reasoning_pass1='reference more verbose',reasoning_pass2='same requested answer',
+        position_consistent=False,
+        scores_pass1={'A':.5,'B':1.0},scores_pass2={'A':1.0,'B':1.0},
+    )
+    assert _quality_label(r)==1
+
+def test_quality_label_rejects_low_scoring_tie():
+    r=JudgeResult(
+        question='q',answer_a='weak',answer_b='reference',
+        winner_pass1='tie',winner_pass2='tie',final_winner='tie',
+        reasoning_pass1='tie',reasoning_pass2='tie',position_consistent=True,
+        scores_pass1={'A':.4,'B':.9},scores_pass2={'A':.5,'B':.9},
+    )
+    assert _quality_label(r)==0
+
+def test_judge_prompt_scopes_completeness_to_question():
+    prompt=_build_judge_prompt('Bao nhiêu ngày?','3 ngày.','3 ngày, không trừ phép năm.')
+    lowered=prompt.lower()
+    assert 'completeness chỉ xét' in lowered
+    assert 'không được phạt một câu trả lời ngắn' in lowered
+    assert 'nếu hai câu trả lời cho cùng kết luận' in lowered
