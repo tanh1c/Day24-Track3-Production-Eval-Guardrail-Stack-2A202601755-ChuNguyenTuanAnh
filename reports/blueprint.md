@@ -30,14 +30,14 @@
 | RAGAS avg score (50q) | 0.8785 |
 | Worst metric | answer_relevancy |
 | Dominant failure distribution | factual |
-| Cohen's κ | 0.2857 |
+| Cohen's κ | 0.7826 |
 | Adversarial pass rate | 20/20 (100.0%) |
 | Guard P95 latency | 9.659 ms |
 
 ## Bonus Diagnostics
 
 - Phase A adversarial avg < factual avg: **True**.
-- Phase B κ > 0.6: **False**.
+- Phase B κ > 0.6: **True**.
 - Phase C adversarial ≥18/20: **True**.
 
 ## Monitoring Dashboard

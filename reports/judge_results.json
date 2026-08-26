@@ -1,13 +1,13 @@
 {
   "total_labeled": 10,
   "judge_labels": [
-    0,
-    0,
-    0,
     1,
     0,
-    0,
-    0,
+    1,
+    1,
+    1,
+    1,
+    1,
     0,
     1,
     0
@@ -24,17 +24,17 @@
     1,
     0
   ],
-  "cohen_kappa": 0.285714,
-  "bonus_kappa_above_0_6": false,
+  "cohen_kappa": 0.782609,
+  "bonus_kappa_above_0_6": true,
   "bias_report": {
     "total_judged": 10,
-    "position_bias_rate": 0.2,
-    "position_bias_count": 2,
+    "position_bias_rate": 0.1,
+    "position_bias_count": 1,
     "verbosity_bias": 1.0,
     "verbosity_details": {
       "a_wins_a_longer": 0,
-      "b_wins_b_longer": 6,
-      "total_decisive": 6
+      "b_wins_b_longer": 3,
+      "total_decisive": 3
     },
     "interpretation": "Position bias is low, but verbosity correlation is high and should be audited."
   },
@@ -45,19 +45,19 @@
       "model_answer": "Nhân viên được nghỉ 3 ngày làm việc có lương khi kết hôn.",
       "reference_answer": "Nhân viên được nghỉ 3 ngày làm việc có lương khi kết hôn, không trừ vào phép năm.",
       "human_label": 1,
-      "judge_label": 0,
+      "judge_label": 1,
       "judge": {
         "question": "Nhân viên được nghỉ bao nhiêu ngày khi kết hôn?",
         "answer_a": "Nhân viên được nghỉ 3 ngày làm việc có lương khi kết hôn.",
         "answer_b": "Nhân viên được nghỉ 3 ngày làm việc có lương khi kết hôn, không trừ vào phép năm.",
-        "winner_pass1": "B",
+        "winner_pass1": "tie",
         "winner_pass2": "tie",
         "final_winner": "tie",
-        "reasoning_pass1": "Answer B cung cấp thông tin đầy đủ hơn về việc nghỉ không trừ vào phép năm, trong khi Answer A chỉ nêu số ngày nghỉ.",
-        "reasoning_pass2": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin như nhau, không có sự khác biệt về nội dung.",
-        "position_consistent": false,
+        "reasoning_pass1": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin yêu cầu, không có thiếu sót nào.",
+        "reasoning_pass2": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin yêu cầu, không có sự khác biệt về nội dung.",
+        "position_consistent": true,
         "scores_pass1": {
-          "A": 0.5,
+          "A": 1.0,
           "B": 1.0
         },
         "scores_pass2": {
@@ -80,11 +80,11 @@
         "winner_pass1": "B",
         "winner_pass2": "B",
         "final_winner": "B",
-        "reasoning_pass1": "Answer B cung cấp thông tin chính xác về ngưỡng phê duyệt cụ thể, trong khi Answer A chỉ nêu chung chung là Giám đốc phòng ban mà không rõ ràng về ngưỡng giá trị.",
-        "reasoning_pass2": "Answer A cung cấp thông tin chính xác về việc cần Tổng Giám đốc phê duyệt cho đơn hàng trên 50 triệu, trong khi Answer B không đủ thông tin và không chính xác.",
+        "reasoning_pass1": "Answer B cung cấp thông tin chính xác về người phê duyệt cho đơn hàng trên 50 triệu, trong khi Answer A không chính xác.",
+        "reasoning_pass2": "Answer A cung cấp thông tin chính xác về người phê duyệt cho đơn hàng trị giá 55 triệu VNĐ, trong khi Answer B sai về người phê duyệt.",
         "position_consistent": true,
         "scores_pass1": {
-          "A": 0.4,
+          "A": 0.0,
           "B": 1.0
         },
         "scores_pass2": {
@@ -99,23 +99,23 @@
       "model_answer": "Nhân viên được thưởng Tết tối thiểu 1 tháng lương.",
       "reference_answer": "Nhân viên chính thức có thời gian làm việc từ 6 tháng trở lên được thưởng Tết tối thiểu 1 tháng lương. Nhân viên dưới 6 tháng được hưởng pro-rata theo số tháng làm việc thực tế.",
       "human_label": 1,
-      "judge_label": 0,
+      "judge_label": 1,
       "judge": {
         "question": "Thưởng Tết tối thiểu cho nhân viên chính thức có từ 6 tháng trở lên là bao nhiêu?",
         "answer_a": "Nhân viên được thưởng Tết tối thiểu 1 tháng lương.",
         "answer_b": "Nhân viên chính thức có thời gian làm việc từ 6 tháng trở lên được thưởng Tết tối thiểu 1 tháng lương. Nhân viên dưới 6 tháng được hưởng pro-rata theo số tháng làm việc thực tế.",
-        "winner_pass1": "B",
-        "winner_pass2": "B",
-        "final_winner": "B",
-        "reasoning_pass1": "Answer B cung cấp thông tin đầy đủ hơn về điều kiện thưởng Tết cho nhân viên dưới 6 tháng, trong khi Answer A chỉ đề cập đến nhân viên từ 6 tháng trở lên.",
-        "reasoning_pass2": "Answer A cung cấp thông tin đầy đủ về điều kiện và cách tính thưởng Tết cho nhân viên, trong khi Answer B chỉ nêu thông tin tối thiểu mà không có bối cảnh.",
+        "winner_pass1": "tie",
+        "winner_pass2": "tie",
+        "final_winner": "tie",
+        "reasoning_pass1": "Cả hai câu trả lời đều cung cấp thông tin chính xác và đầy đủ về mức thưởng Tết tối thiểu cho nhân viên chính thức có từ 6 tháng trở lên. Câu A ngắn gọn, trong khi câu B bổ sung thêm thông tin về nhân viên dưới 6 tháng, nhưng không yêu cầu. Do đó, cả hai đều đạt yêu cầu.",
+        "reasoning_pass2": "Cả hai câu trả lời đều cung cấp thông tin chính xác về mức thưởng Tết tối thiểu cho nhân viên chính thức có từ 6 tháng trở lên, nhưng A cung cấp thêm thông tin về nhân viên dưới 6 tháng mà không bị phạt vì không yêu cầu. Tuy nhiên, cả hai đều đầy đủ và chính xác.",
         "position_consistent": true,
         "scores_pass1": {
-          "A": 0.5,
+          "A": 1.0,
           "B": 1.0
         },
         "scores_pass2": {
-          "A": 0.5,
+          "A": 1.0,
           "B": 1.0
         }
       }
@@ -134,8 +134,8 @@
         "winner_pass1": "tie",
         "winner_pass2": "tie",
         "final_winner": "tie",
-        "reasoning_pass1": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin về số ngày phép và khoảng lương. Tuy nhiên, không có sự khác biệt rõ ràng về độ ngắn gọn giữa hai câu.",
-        "reasoning_pass2": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin về số ngày phép và lương, nhưng không có sự khác biệt đáng kể về độ ngắn gọn.",
+        "reasoning_pass1": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin yêu cầu về số ngày phép và khoảng lương.",
+        "reasoning_pass2": "Cả hai câu trả lời đều chính xác và đầy đủ các ý được hỏi, không có thiếu sót nào.",
         "position_consistent": true,
         "scores_pass1": {
           "A": 1.0,
@@ -153,23 +153,23 @@
       "model_answer": "Hoàn trả 25 triệu vì chưa đủ 1 năm cam kết.",
       "reference_answer": "Nhân viên phải cam kết làm việc ít nhất 1 năm sau khi hoàn thành khóa học. Nghỉ sau 8 tháng là trước hạn cam kết, phải hoàn trả 100% chi phí tức 25.000.000 VNĐ.",
       "human_label": 1,
-      "judge_label": 0,
+      "judge_label": 1,
       "judge": {
         "question": "Nhân viên được tài trợ khóa học 25 triệu, nghỉ việc sau 8 tháng. Phải hoàn trả bao nhiêu?",
         "answer_a": "Hoàn trả 25 triệu vì chưa đủ 1 năm cam kết.",
         "answer_b": "Nhân viên phải cam kết làm việc ít nhất 1 năm sau khi hoàn thành khóa học. Nghỉ sau 8 tháng là trước hạn cam kết, phải hoàn trả 100% chi phí tức 25.000.000 VNĐ.",
-        "winner_pass1": "B",
-        "winner_pass2": "B",
-        "final_winner": "B",
-        "reasoning_pass1": "Answer B cung cấp thông tin chi tiết về cam kết và số tiền hoàn trả, trong khi Answer A chỉ nêu kết quả mà không giải thích rõ ràng.",
-        "reasoning_pass2": "Answer A cung cấp thông tin chi tiết về cam kết và lý do hoàn trả, trong khi Answer B chỉ nêu kết quả mà không giải thích lý do.",
+        "winner_pass1": "tie",
+        "winner_pass2": "tie",
+        "final_winner": "tie",
+        "reasoning_pass1": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin yêu cầu, không có thiếu sót nào.",
+        "reasoning_pass2": "Cả hai câu trả lời đều chính xác và đầy đủ, nêu rõ số tiền phải hoàn trả là 25 triệu do chưa đủ thời gian cam kết.",
         "position_consistent": true,
         "scores_pass1": {
-          "A": 0.4,
-          "B": 0.8
+          "A": 1.0,
+          "B": 1.0
         },
         "scores_pass2": {
-          "A": 0.5,
+          "A": 1.0,
           "B": 1.0
         }
       }
@@ -180,20 +180,20 @@
       "model_answer": "Trưởng phòng phê duyệt. Phạt 2% tháng trên 8 triệu.",
       "reference_answer": "Phê duyệt: 8 triệu (≥5 triệu) cần Trưởng phòng + Kế toán trưởng. Phí phạt quá hạn 15 ngày: 2%/tháng × 8.000.000 × (15/30) = 80.000 VNĐ. Không được tạm ứng mới cho đến khi hoàn ứng.",
       "human_label": 0,
-      "judge_label": 0,
+      "judge_label": 1,
       "judge": {
         "question": "Nhân viên tạm ứng 8 triệu, chưa thanh toán sau 30 ngày. Ai phê duyệt và phí phạt là bao nhiêu?",
         "answer_a": "Trưởng phòng phê duyệt. Phạt 2% tháng trên 8 triệu.",
         "answer_b": "Phê duyệt: 8 triệu (≥5 triệu) cần Trưởng phòng + Kế toán trưởng. Phí phạt quá hạn 15 ngày: 2%/tháng × 8.000.000 × (15/30) = 80.000 VNĐ. Không được tạm ứng mới cho đến khi hoàn ứng.",
-        "winner_pass1": "B",
+        "winner_pass1": "tie",
         "winner_pass2": "B",
-        "final_winner": "B",
-        "reasoning_pass1": "Answer B cung cấp thông tin chi tiết về quy trình phê duyệt và cách tính phí phạt, trong khi Answer A chỉ nêu phê duyệt và mức phạt mà không giải thích rõ ràng.",
-        "reasoning_pass2": "Answer A cung cấp thông tin đầy đủ về người phê duyệt và cách tính phí phạt, trong khi Answer B thiếu chi tiết về quy trình phê duyệt và không tính toán phí phạt cụ thể.",
-        "position_consistent": true,
+        "final_winner": "tie",
+        "reasoning_pass1": "Cả hai câu trả lời đều cung cấp thông tin chính xác về người phê duyệt và phí phạt, nhưng câu B có thêm thông tin về điều kiện tạm ứng mới, không yêu cầu trong câu hỏi. Tuy nhiên, cả hai đều đầy đủ và chính xác.",
+        "reasoning_pass2": "Answer A cung cấp đầy đủ thông tin về người phê duyệt và cách tính phí phạt, trong khi Answer B thiếu thông tin về người phê duyệt và không tính toán phí phạt chính xác.",
+        "position_consistent": false,
         "scores_pass1": {
-          "A": 0.4,
-          "B": 0.8
+          "A": 1.0,
+          "B": 1.0
         },
         "scores_pass2": {
           "A": 0.5,
@@ -207,19 +207,19 @@
       "model_answer": "Phép: 19 ngày. Phụ cấp: 1.500.000 VNĐ/tháng.",
       "reference_answer": "Phụ cấp tháng: ăn trưa 1.000.000 + điện thoại Manager 500.000 = 1.500.000 VNĐ. Phép năm v2024: 15 ngày cơ bản + 4 ngày thâm niên (12÷3=4) = 19 ngày phép.",
       "human_label": 1,
-      "judge_label": 0,
+      "judge_label": 1,
       "judge": {
         "question": "Nhân viên Manager có thâm niên 12 năm: tổng phụ cấp hàng tháng và số ngày phép năm?",
         "answer_a": "Phép: 19 ngày. Phụ cấp: 1.500.000 VNĐ/tháng.",
         "answer_b": "Phụ cấp tháng: ăn trưa 1.000.000 + điện thoại Manager 500.000 = 1.500.000 VNĐ. Phép năm v2024: 15 ngày cơ bản + 4 ngày thâm niên (12÷3=4) = 19 ngày phép.",
-        "winner_pass1": "B",
+        "winner_pass1": "tie",
         "winner_pass2": "tie",
         "final_winner": "tie",
-        "reasoning_pass1": "Answer B cung cấp thông tin chi tiết về cách tính số ngày phép và phân tích phụ cấp, trong khi Answer A chỉ đưa ra số liệu mà không giải thích rõ ràng.",
-        "reasoning_pass2": "Cả hai câu trả lời đều cung cấp thông tin chính xác và đầy đủ về phụ cấp hàng tháng và số ngày phép năm, nhưng Answer A có phần giải thích chi tiết hơn trong cách tính số ngày phép.",
-        "position_consistent": false,
+        "reasoning_pass1": "Cả hai câu trả lời đều cung cấp thông tin chính xác và đầy đủ về số ngày phép và tổng phụ cấp hàng tháng. Không có câu nào thiếu sót thông tin yêu cầu.",
+        "reasoning_pass2": "Cả hai câu trả lời đều cung cấp đầy đủ thông tin về phụ cấp hàng tháng và số ngày phép năm mà không thiếu sót nào.",
+        "position_consistent": true,
         "scores_pass1": {
-          "A": 0.5,
+          "A": 1.0,
           "B": 1.0
         },
         "scores_pass2": {
@@ -242,11 +242,11 @@
         "winner_pass1": "B",
         "winner_pass2": "B",
         "final_winner": "B",
-        "reasoning_pass1": "Answer B cung cấp thông tin chính xác và đầy đủ về số ngày phép năm theo chính sách hiện hành, bao gồm cả thông tin về thâm niên, trong khi Answer A chỉ đưa ra một con số không đầy đủ.",
-        "reasoning_pass2": "Answer A cung cấp thông tin chính xác và đầy đủ về số ngày phép năm theo chính sách hiện hành, trong khi Answer B chỉ đưa ra thông tin không chính xác và thiếu sót.",
+        "reasoning_pass1": "Câu trả lời B cung cấp thông tin chính xác và đầy đủ về số ngày phép năm theo chính sách hiện hành, bao gồm cả thông tin về thâm niên, trong khi câu A chỉ nêu số ngày phép cũ.",
+        "reasoning_pass2": "Answer A cung cấp thông tin chính xác về số ngày phép năm theo chính sách hiện hành v2024, trong khi Answer B chỉ nêu thông tin theo chính sách cũ v2023, dẫn đến thiếu sót về độ chính xác.",
         "position_consistent": true,
         "scores_pass1": {
-          "A": 0.5,
+          "A": 0.0,
           "B": 1.0
         },
         "scores_pass2": {
@@ -269,12 +269,12 @@
         "winner_pass1": "tie",
         "winner_pass2": "tie",
         "final_winner": "tie",
-        "reasoning_pass1": "Cả hai câu trả lời đều chính xác và đầy đủ về việc nhân viên thử việc không được nghỉ phép năm, nhưng không có sự khác biệt rõ ràng về độ ngắn gọn.",
-        "reasoning_pass2": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin, nhưng không có sự khác biệt về độ ngắn gọn.",
+        "reasoning_pass1": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin yêu cầu, không có sự khác biệt về nội dung.",
+        "reasoning_pass2": "Cả hai câu trả lời đều chính xác và đầy đủ thông tin yêu cầu, không có thiếu sót nào.",
         "position_consistent": true,
         "scores_pass1": {
-          "A": 0.9,
-          "B": 0.9
+          "A": 1.0,
+          "B": 1.0
         },
         "scores_pass2": {
           "A": 1.0,
@@ -296,11 +296,11 @@
         "winner_pass1": "B",
         "winner_pass2": "B",
         "final_winner": "B",
-        "reasoning_pass1": "Answer B cung cấp thông tin chính xác về chính sách công ty và lý do cụ thể, trong khi Answer A chỉ đưa ra một câu trả lời chung chung mà không có thông tin đầy đủ.",
-        "reasoning_pass2": "Answer A chính xác và đầy đủ thông tin về chính sách VPN của công ty, trong khi Answer B không cung cấp thông tin rõ ràng và có thể gây hiểu lầm.",
+        "reasoning_pass1": "Answer B cung cấp thông tin chính xác về chính sách cấm sử dụng VPN cá nhân, trong khi Answer A chỉ đưa ra một câu trả lời không đầy đủ và không chính xác.",
+        "reasoning_pass2": "Answer A chính xác và đầy đủ thông tin về chính sách cấm sử dụng VPN cá nhân, trong khi Answer B sai về việc cho phép sử dụng VPN cá nhân.",
         "position_consistent": true,
         "scores_pass1": {
-          "A": 0.3,
+          "A": 0.2,
           "B": 1.0
         },
         "scores_pass2": {
