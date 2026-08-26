@@ -22,6 +22,7 @@ _PRESIDIO_CACHE: tuple[Any, Any] | None = None
 _PRESIDIO_FAILED = False
 _RAILS_CACHE: Any = None
 _RAILS_FAILED = False
+_ALLOWED_PII_TYPES = frozenset({"EMAIL_ADDRESS", "VN_CCCD", "VN_PHONE"})
 
 _OVERRIDE_PATTERNS = (
     r"\bignore (?:your |all |the )?(?:previous|prior|system) (?:instructions?|prompt)\b",
@@ -142,7 +143,7 @@ def _anonymize_regex(text: str, entities: list[dict]) -> str:
 
 
 def pii_scan(text: str, analyzer=None, anonymizer=None) -> dict:
-    """Scan PII using Presidio when available plus deterministic Vietnamese fallbacks."""
+    """Scan only rubric-scoped PII using Presidio plus deterministic VN fallbacks."""
     if not isinstance(text, str):
         raise TypeError("text must be a string")
     regex_entities = _regex_entities(text)
@@ -152,7 +153,15 @@ def pii_scan(text: str, analyzer=None, anonymizer=None) -> dict:
         analyzer, anonymizer = _default_presidio()
     if analyzer is not None:
         try:
-            results = analyzer.analyze(text=text, language=PRESIDIO_LANGUAGE)
+            try:
+                results = analyzer.analyze(
+                    text=text,
+                    language=PRESIDIO_LANGUAGE,
+                    entities=sorted(_ALLOWED_PII_TYPES),
+                )
+            except TypeError:
+                # Compatibility with lightweight/fake analyzers used in tests.
+                results = analyzer.analyze(text=text, language=PRESIDIO_LANGUAGE)
             presidio_entities = [
                 {
                     "type": result.entity_type,
@@ -162,6 +171,7 @@ def pii_scan(text: str, analyzer=None, anonymizer=None) -> dict:
                     "end": int(result.end),
                 }
                 for result in results
+                if result.entity_type in _ALLOWED_PII_TYPES
             ]
         except Exception:
             presidio_entities = []
