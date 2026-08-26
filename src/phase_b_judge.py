@@ -11,6 +11,7 @@ from typing import Any
 from config import HUMAN_LABELS_PATH, JUDGE_MODEL, OPENAI_API_KEY, TEST_SET_PATH
 
 VALID_WINNERS = {"A", "B", "tie"}
+QUESTION_COMPLETE_TIE_SCORE = 0.70
 
 
 @dataclass
@@ -48,22 +49,23 @@ def _normalize_judgement(payload: Any) -> dict:
     scores = {"A": _clamp_score(raw_scores.get("A", 0.0)), "B": _clamp_score(raw_scores.get("B", 0.0))}
     reasoning = str(payload.get("reasoning", "")).strip()
     if winner != "tie" and not reasoning:
-        reasoning = "Judge selected a decisive winner based on accuracy, completeness, and conciseness."
+        reasoning = "Judge selected a decisive winner based on accuracy, question-scoped completeness, and conciseness."
     return {"winner": winner, "reasoning": reasoning, "scores": scores}
 
 
-def pairwise_judge(question: str, answer_a: str, answer_b: str) -> dict:
-    """Compare two candidate answers without assuming either position is preferred."""
-    if not OPENAI_API_KEY:
-        return {
-            "winner": "tie",
-            "reasoning": "OPENAI_API_KEY is not configured; external judge was not executed.",
-            "scores": {"A": 0.0, "B": 0.0},
-        }
+def _build_judge_prompt(question: str, answer_a: str, answer_b: str) -> str:
+    """Build a position-neutral rubric that does not reward reference verbosity."""
+    return f"""Bạn là expert đánh giá chất lượng câu trả lời RAG.
+Đánh giá CHỈ theo: (1) accuracy, (2) completeness đối với đúng các ý được hỏi, (3) conciseness.
 
-    prompt = f"""Bạn là expert đánh giá chất lượng câu trả lời RAG.
-Đánh giá CHỈ theo: (1) accuracy, (2) completeness, (3) conciseness.
-Không ưu tiên câu trả lời xuất hiện trước. Không ưu tiên câu dài hơn. Nếu hai câu tương đương, chọn tie.
+QUY TẮC BẮT BUỘC:
+- Completeness chỉ xét các facts/giá trị/quyết định mà CÂU HỎI yêu cầu trực tiếp.
+- Nếu hai câu trả lời cho cùng kết luận và đầy đủ mọi ý được hỏi, chọn tie, kể cả khi một câu dài hơn, có giải thích phép tính, citation, policy version hoặc caveat KHÔNG được hỏi.
+- Không được phạt một câu trả lời ngắn chỉ vì nó bỏ qua thông tin phụ không được hỏi.
+- Với câu hỏi nhiều phần, thiếu một phần được hỏi là thiếu sót thực sự.
+- Sai số liệu, sai người phê duyệt, sai phủ định/khẳng định, hoặc dùng policy đã hết hiệu lực là lỗi accuracy và phải bị đánh giá thấp hơn.
+- Scores là chất lượng tuyệt đối so với câu hỏi, không phải phần thưởng cho độ dài hay độ giống reference.
+- Không ưu tiên câu trả lời xuất hiện trước. Nếu tương đương về các ý được hỏi, bắt buộc chọn tie.
 
 Câu hỏi:
 {question}
@@ -77,6 +79,18 @@ Answer B:
 Trả về đúng một JSON object:
 {{"winner":"A|B|tie","reasoning":"giải thích ngắn","scores":{{"A":0.0,"B":0.0}}}}
 Scores nằm trong [0,1]."""
+
+
+def pairwise_judge(question: str, answer_a: str, answer_b: str) -> dict:
+    """Compare two candidate answers without assuming either position is preferred."""
+    if not OPENAI_API_KEY:
+        return {
+            "winner": "tie",
+            "reasoning": "OPENAI_API_KEY is not configured; external judge was not executed.",
+            "scores": {"A": 0.0, "B": 0.0},
+        }
+
+    prompt = _build_judge_prompt(question, answer_a, answer_b)
     try:
         from openai import OpenAI
 
@@ -87,8 +101,9 @@ Scores nằm trong [0,1]."""
                 {
                     "role": "system",
                     "content": (
-                        "Bạn là evaluator trung lập. Chỉ trả JSON hợp lệ; không dùng vị trí "
-                        "hoặc độ dài câu trả lời như tín hiệu chất lượng."
+                        "Bạn là evaluator trung lập. Chỉ trả JSON hợp lệ. Completeness chỉ được "
+                        "đánh giá theo các ý câu hỏi yêu cầu; tuyệt đối không thưởng verbosity, "
+                        "citation hay thông tin phụ không được hỏi."
                     ),
                 },
                 {"role": "user", "content": prompt},
@@ -190,16 +205,19 @@ def bias_report(judge_results: list[JudgeResult]) -> dict:
 
 
 def _quality_label(result: JudgeResult) -> int:
-    """Map model-answer-vs-reference comparison to good(1)/bad(0) without human labels."""
+    """Map model-answer-vs-reference comparison to good(1)/bad(0) without human labels.
+
+    A decisive reference win remains bad. For a tie (including swap disagreement),
+    use the model answer's absolute judge score: a question-complete answer must not
+    be rejected merely because the reference contains additional unrequested detail.
+    """
     if result.final_winner == "A":
         return 1
     if result.final_winner == "B":
         return 0
     a_scores = [result.scores_pass1.get("A", 0.0), result.scores_pass2.get("A", 0.0)]
-    b_scores = [result.scores_pass1.get("B", 0.0), result.scores_pass2.get("B", 0.0)]
     avg_a = sum(a_scores) / len(a_scores)
-    avg_b = sum(b_scores) / len(b_scores)
-    return int(avg_a >= 0.75 and avg_a >= avg_b - 0.05)
+    return int(avg_a >= QUESTION_COMPLETE_TIE_SCORE)
 
 
 def evaluate_human_label_set(
